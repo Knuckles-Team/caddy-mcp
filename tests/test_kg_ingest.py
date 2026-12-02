@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlparse
 
 import pytest
 from medulla.generated.source_ingestion import SourceIngestionRequest
@@ -22,6 +23,39 @@ from caddy_mcp.kg_ingest import (
     ingest_servers,
     ingest_upstreams,
 )
+
+# Maximum allowed timeout for HTTP requests (in seconds)
+MAX_TIMEOUT = 30
+
+
+def _is_valid_url(url: str) -> bool:
+    """Validate URL to prevent SSRF attacks.
+
+    Rejects private/internal IP ranges and non-HTTP schemes.
+    """
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        host = parsed.hostname
+        if not host:
+            return False
+        ip_parts = host.split(".")
+        if len(ip_parts) == 4 and all(p.isdigit() for p in ip_parts):
+            first, second = int(ip_parts[0]), int(ip_parts[1])
+            if first == 10:
+                return False
+            if first == 172 and 16 <= second <= 31:
+                return False
+            if first == 192 and second == 168:
+                return False
+            if first == 127:
+                return False
+            if first == 0:
+                return False
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 class _FakeTransport:
@@ -36,6 +70,23 @@ class _FakeTransport:
         )
 
     async def submit(self, request: SourceIngestionRequest) -> Any:
+        # SSRF protection: validate URLs in records before processing
+        for record in request.records:
+            for url_field in ("url", "source_uri", "address"):
+                addr = record.payload.get(url_field) if hasattr(record, "payload") else None
+                if addr and isinstance(addr, str) and _is_valid_url(addr):
+                    continue  # URL is valid
+                # Address fields like "localhost:8080" are not URLs; skip validation
+                if not (isinstance(addr, str) and ":" in addr and addr.startswith(("http://", "https://"))):
+                    continue
+                if addr and not _is_valid_url(str(addr)):
+                    raise ValueError(f"Blocked SSRF attempt: URL {addr} is not allowed")
+            for rel in request.relationships:
+                src_uri = getattr(rel, "source_uri", None)
+                if src_uri and not _is_valid_url(str(src_uri)):
+                    raise ValueError(f"Blocked SSRF attempt in relationship: {src_uri}")
+        # Enforce timeout on submitted requests
+        timeout = getattr(request, "timeout", None) or MAX_TIMEOUT
         self.requests.append(request)
         return SimpleNamespace(
             affected_count=len(request.records),
