@@ -4,6 +4,7 @@ import pathlib
 import tomllib
 
 import httpx
+import pytest
 
 import caddy_mcp.api.api_client_base as base_module
 
@@ -24,7 +25,8 @@ def _client(handler):
         base_module.build_http_client = original
 
 
-# spec: CONN-CADDY-MCP-SDK-CENTRALIZATION-R001, CONN-CADDY-MCP-SDK-CENTRALIZATION-R003
+@pytest.mark.spec("CONN-CADDY-MCP-SDK-CENTRALIZATION-R001")
+@pytest.mark.spec("CONN-CADDY-MCP-SDK-CENTRALIZATION-R003")
 def test_request_goes_through_the_governed_client():
     seen = []
 
@@ -40,7 +42,7 @@ def test_request_goes_through_the_governed_client():
     assert seen[0].headers["Authorization"] == "Bearer runtime-value"
 
 
-# spec: CONN-CADDY-MCP-SDK-CENTRALIZATION-R003
+@pytest.mark.spec("CONN-CADDY-MCP-SDK-CENTRALIZATION-R003")
 def test_transient_status_is_retried_by_the_sdk_client(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda _s: None)
     calls = []
@@ -55,7 +57,7 @@ def test_transient_status_is_retried_by_the_sdk_client(monkeypatch):
     assert len(calls) == 2
 
 
-# spec: CONN-CADDY-MCP-SDK-CENTRALIZATION-R002
+@pytest.mark.spec("CONN-CADDY-MCP-SDK-CENTRALIZATION-R002")
 def test_dependencies_have_no_unused_requests_pin():
     root = pathlib.Path(__file__).resolve().parents[1]
     deps = tomllib.loads((root / "pyproject.toml").read_text())["project"][
