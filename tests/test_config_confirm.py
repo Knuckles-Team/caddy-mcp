@@ -84,7 +84,9 @@ def test_stdio_no_auth_refuses_without_confirm_and_never_calls_caddy(name, upstr
 
     async def run():
         async with Client(_server([])) as c:
-            return await asyncio.wait_for(c.call_tool(name, ARGS[name], meta=APPROVED), 20)
+            return await asyncio.wait_for(
+                c.call_tool(name, ARGS[name], meta=APPROVED), 20
+            )
 
     out = _payload(asyncio.run(run()))
     assert out["cancelled"] is True
@@ -137,7 +139,9 @@ def http_url():
 def test_http_refuses_without_confirm_then_succeeds_with_it(name, http_url, upstream):
     async def run():
         async with Client(http_url) as c:
-            refused = await asyncio.wait_for(c.call_tool(name, ARGS[name], meta=APPROVED), 20)
+            refused = await asyncio.wait_for(
+                c.call_tool(name, ARGS[name], meta=APPROVED), 20
+            )
             assert upstream == []
             done = await asyncio.wait_for(
                 c.call_tool(name, {**ARGS[name], "confirm": True}, meta=APPROVED), 20
