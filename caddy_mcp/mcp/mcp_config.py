@@ -14,7 +14,7 @@ async def _fetched_upstreams(client: Any, ctx: Context | None) -> list[Any]:
     try:
         resp = client.get_reverse_proxy_upstreams()
         return resp if isinstance(resp, list) else (resp or [])
-    except Exception as e:  # noqa: BLE001 — best-effort
+    except Exception as e:  # best-effort
         if ctx:
             await ctx.info(f"upstreams unavailable: {type(e).__name__}")
         return []
@@ -25,7 +25,7 @@ async def _fetched_servers(client: Any, ctx: Context | None) -> dict[str, Any]:
     try:
         resp = client.get_routes()
         return resp if isinstance(resp, dict) else {}
-    except Exception as e:  # noqa: BLE001 — best-effort
+    except Exception as e:  # best-effort
         if ctx:
             await ctx.info(f"routes unavailable: {type(e).__name__}")
         return {}
