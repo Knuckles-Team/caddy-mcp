@@ -1,5 +1,7 @@
 # CONN-CADDY-MCP — Connector identity and release metadata
 
+Part: conn.infra.caddy-mcp — caddy-mcp
+
 **Owner:** this repository. **Delivery:** SPECIFIED. **Acceptance:** NOT_AUDITED.
 
 See [`requirements.md`](requirements.md) for the definition of every requirement ID this spec owns and [`status.json`](status.json) for their current delivery and acceptance state.

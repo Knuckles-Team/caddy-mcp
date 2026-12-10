@@ -1,5 +1,7 @@
 # CONN-CADDY-MCP-CONNECTOR-CONTENT — The connector serves its packaged content
 
+Part: conn.infra.caddy-mcp — caddy-mcp
+
 Owner: caddy-mcp. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R071`, `SCION-CONNECTOR-CONTROL-R073`.
 
 ## Purpose and user stories

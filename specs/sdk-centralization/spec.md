@@ -1,5 +1,7 @@
 # CONN-CADDY-MCP-SDK-CENTRALIZATION — Shared SDK capabilities in caddy-mcp
 
+Part: conn.infra.caddy-mcp — caddy-mcp
+
 **Owner:** caddy-mcp.
 
 See [`requirements.md`](requirements.md) for each row and [`status.json`](status.json) for its generated state.
