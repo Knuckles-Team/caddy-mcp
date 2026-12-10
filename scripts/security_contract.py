@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# ruff: noqa: I001 -- synchronized across repositories with different import policies
 """Execute bounded repository security hooks and validate their evidence.
 
 The reusable security workflow calls this module directly from the checked-out

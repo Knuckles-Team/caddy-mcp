@@ -29,7 +29,7 @@ class Api(ApiClientBase):
         return self.request("POST", "/load", data=config, headers=headers)
 
     # Replaces the whole live config: gate as destructive so the SDK adds ``confirm``.
-    load_config.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    load_config.__http_method__ = "DELETE"
 
     def stop_server(self) -> dict:
         """Gracefully shuts down the live Caddy server and exits the process.
@@ -40,7 +40,7 @@ class Api(ApiClientBase):
         return self.request("POST", "/stop")
 
     # Gate the tool as destructive so the SDK adds the ``confirm`` parameter.
-    stop_server.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    stop_server.__http_method__ = "DELETE"
 
     def get_config(self, path: str = "") -> Any:
         """Exports Caddy's current configuration at the named path."""
@@ -56,14 +56,14 @@ class Api(ApiClientBase):
         return self.request("POST", f"/config/{path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    post_config.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    post_config.__http_method__ = "DELETE"
 
     def set_config(self, path: str, config: Any, if_match: str | None = None) -> Any:
         """Alias for post_config."""
         return self.post_config(path, config, if_match=if_match)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    set_config.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    set_config.__http_method__ = "DELETE"
 
     def put_config(self, path: str, config: Any, if_match: str | None = None) -> Any:
         """Creates new object or inserts into array at the named path."""
@@ -74,7 +74,7 @@ class Api(ApiClientBase):
         return self.request("PUT", f"/config/{path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    put_config.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    put_config.__http_method__ = "DELETE"
 
     def patch_config(self, path: str, config: Any, if_match: str | None = None) -> Any:
         """Replaces an existing object or array element at the named path."""
@@ -85,7 +85,7 @@ class Api(ApiClientBase):
         return self.request("PATCH", f"/config/{path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    patch_config.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    patch_config.__http_method__ = "DELETE"
 
     def delete_config(self, path: str = "", if_match: str | None = None) -> Any:
         """Deletes the value at the named path."""
@@ -110,7 +110,7 @@ class Api(ApiClientBase):
         return self.request("POST", f"/id/{id_path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    post_id.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    post_id.__http_method__ = "DELETE"
 
     def put_id(self, id_path: str, config: Any, if_match: str | None = None) -> Any:
         """PUT config via @id tag."""
@@ -121,7 +121,7 @@ class Api(ApiClientBase):
         return self.request("PUT", f"/id/{id_path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    put_id.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    put_id.__http_method__ = "DELETE"
 
     def patch_id(self, id_path: str, config: Any, if_match: str | None = None) -> Any:
         """PATCH config via @id tag."""
@@ -132,7 +132,7 @@ class Api(ApiClientBase):
         return self.request("PATCH", f"/id/{id_path}", data=config, headers=headers)
 
     # Changes the live proxy config: gate as destructive so the SDK adds ``confirm``.
-    patch_id.__http_method__ = "DELETE"  # type: ignore[attr-defined]
+    patch_id.__http_method__ = "DELETE"
 
     def delete_id(self, id_path: str, if_match: str | None = None) -> Any:
         """DELETE config via @id tag."""
