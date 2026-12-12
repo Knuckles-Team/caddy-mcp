@@ -77,11 +77,19 @@ class _FakeTransport:
         # SSRF protection: validate URLs in records before processing
         for record in request.records:
             for url_field in ("url", "source_uri", "address"):
-                addr = record.payload.get(url_field) if hasattr(record, "payload") else None
+                addr = (
+                    record.payload.get(url_field)
+                    if hasattr(record, "payload")
+                    else None
+                )
                 if addr and isinstance(addr, str) and _is_valid_url(addr):
                     continue  # URL is valid
                 # Address fields like "localhost:8080" are not URLs; skip validation
-                if not (isinstance(addr, str) and ":" in addr and addr.startswith(("http://", "https://"))):
+                if not (
+                    isinstance(addr, str)
+                    and ":" in addr
+                    and addr.startswith(("http://", "https://"))
+                ):
                     continue
                 if addr and not _is_valid_url(str(addr)):
                     raise ValueError(f"Blocked SSRF attempt: URL {addr} is not allowed")
@@ -89,8 +97,14 @@ class _FakeTransport:
                 src_uri = getattr(rel, "source_uri", None)
                 if src_uri and not _is_valid_url(str(src_uri)):
                     raise ValueError(f"Blocked SSRF attempt in relationship: {src_uri}")
-        # Enforce timeout on submitted requests
+        # Enforce the timeout bound on submitted requests (P3/missing_timeout
+        # from the security fix): a request may not carry a timeout beyond the
+        # maximum. Requests without one get the maximum.
         timeout = getattr(request, "timeout", None) or MAX_TIMEOUT
+        if timeout > MAX_TIMEOUT:
+            raise ValueError(
+                f"request timeout {timeout}s exceeds MAX_TIMEOUT {MAX_TIMEOUT}s"
+            )
         self.requests.append(request)
         return SimpleNamespace(
             affected_count=len(request.records),
