@@ -79,6 +79,7 @@ def test_destructive_call_without_approval_is_refused_before_caddy(name, upstrea
 
 
 @pytest.mark.parametrize("name", GATED)
+@pytest.mark.spec("CONN-CADDY-MCP-R002")
 def test_stdio_no_auth_refuses_without_confirm_and_never_calls_caddy(name, upstream):
     """No elicitation-capable client, no auth: a typed refusal, not a hang."""
 
@@ -136,6 +137,7 @@ def http_url():
 
 
 @pytest.mark.parametrize("name", GATED)
+@pytest.mark.spec("CONN-CADDY-MCP-R002")
 def test_http_refuses_without_confirm_then_succeeds_with_it(name, http_url, upstream):
     async def run():
         async with Client(http_url) as c:
