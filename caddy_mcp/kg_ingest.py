@@ -25,6 +25,16 @@ from scion_sdk.ingest import (
     Relationship,
     current_ingest,
 )
+from scion_sdk.ingest.model import EntityRef
+from scion_sdk.links import (
+    HAS_LINK_KEY,
+    LINK_KEY_NODE_TYPE,
+    LinkContractError,
+    declaration_problem,
+    get_contract,
+    key_node_id,
+    normalize_key,
+)
 
 #: The local declaration the engine must have accepted: the connector's mappings.
 _DECLARATION = Path(__file__).parent / "ontology" / "mappings" / "source.yaml"
@@ -307,3 +317,106 @@ async def ingest_servers(
         entities.extend(server_entities)
         relationships.extend(server_relationships)
     return await ingest_entities(entities, relationships, ingest=ingest)
+
+
+# ---------------------------------------------------------------------------
+# Link keys: every route host, proxy host and upstream host joins the shared hostname key.
+# ---------------------------------------------------------------------------
+
+#: The link contract every Caddy record takes part in, as a peer.
+LINK_CONTRACT = "network-edge-link"
+
+
+def _link_pairs(
+    servers: dict[str, Any], upstreams: list[dict[str, Any]]
+) -> list[tuple[str, str, str]]:
+    """``(record id, record type, raw host)`` for every record that names a host.
+
+    A route names each host of its matchers; a reverse proxy names every host
+    its routes match; an upstream names the host of its dial address.
+    """
+    pairs: list[tuple[str, str, str]] = []
+    for name, server in (servers or {}).items():
+        if not isinstance(server, dict):
+            continue
+        proxy_id = f"caddy:reverseproxy:{name}"
+        for idx, route in enumerate(server.get("routes") or []):
+            if not isinstance(route, dict):
+                continue
+            route_id = f"caddy:route:{route.get('@id') or f'{name}[{idx}]'}"
+            for host in _extract_hosts(route.get("match")):
+                pairs.append((route_id, "Route", host))
+                pairs.append((proxy_id, "ReverseProxy", host))
+            _kind, addresses = _extract_upstreams(route.get("handle"))
+            pairs += [(_upstream_id(a), "Upstream", a) for a in addresses]
+    pairs += [
+        (_upstream_id(str(up["address"])), "Upstream", str(up["address"]))
+        for up in upstreams or []
+        if up.get("address")
+    ]
+    return pairs
+
+
+def link_change_set(
+    servers: dict[str, Any], upstreams: list[dict[str, Any]]
+) -> tuple[ChangeSet | None, int]:
+    """The shared key nodes and ``hasLinkKey`` edges of the topology, and the refusal count.
+
+    The key is the contract's own normalization; a host that is no usable key
+    (a placeholder, an empty label) is refused for that edge alone and counted,
+    never failing the others.
+    """
+    contract = get_contract(LINK_CONTRACT)
+    keys: dict[str, Entity] = {}
+    edges: dict[tuple[str, str], Relationship] = {}
+    refused = 0
+    for record_id, record_type, raw in _link_pairs(servers, upstreams):
+        problem = declaration_problem(LINK_CONTRACT, "peer", record_type, HAS_LINK_KEY)
+        if problem is not None:
+            raise problem
+        try:
+            key = normalize_key(contract, raw)
+        except LinkContractError:
+            refused += 1
+            continue
+        node_id = key_node_id(contract, key)
+        keys.setdefault(
+            node_id,
+            Entity(
+                id=node_id,
+                node_type=LINK_KEY_NODE_TYPE,
+                properties={"contract": contract.name, "key": key},
+            ),
+        )
+        edges.setdefault(
+            (record_id, node_id),
+            Relationship(
+                source=EntityRef(id=record_id, node_type=record_type),
+                target=node_id,
+                relationship=HAS_LINK_KEY,
+            ),
+        )
+    if not edges:
+        return None, refused
+    return ChangeSet(
+        entities=tuple(keys.values()), relationships=tuple(edges.values())
+    ), refused
+
+
+async def ingest_link_keys(
+    servers: dict[str, Any],
+    upstreams: list[dict[str, Any]],
+    *,
+    ingest: KnowledgeIngest | None = None,
+) -> dict[str, int]:
+    """Write the topology's shared hostname keys and their ``hasLinkKey`` edges."""
+    change_set, refused = link_change_set(servers, upstreams)
+    if change_set is None:
+        return {"nodes": 0, "edges": 0, "link_refusals": refused}
+    service = ingest or current_ingest()
+    receipt = await service.submit(_BINDING, change_set)
+    return {
+        "nodes": receipt.affected_count,
+        "edges": receipt.relationship_count,
+        "link_refusals": refused,
+    }

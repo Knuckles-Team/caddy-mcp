@@ -13,6 +13,14 @@ SOURCES = (
         source_id="caddy-upstreams",
         record_type="Upstream",
         id_field="address",
+        edges=[
+            {
+                "relationship": "hasLinkKey",
+                "target_field": "address",
+                "contract": "network-edge-link",
+                "role": "peer",
+            }
+        ],
         preset={
             "doc_type": "caddy-upstream",
             "params_style": "args",

@@ -53,7 +53,11 @@ def register_kg_ingest_tools(mcp: FastMCP):
         if ctx:
             await ctx.info("Ingesting Caddy topology into the knowledge graph...")
 
-        from caddy_mcp.kg_ingest import ingest_servers, ingest_upstreams
+        from caddy_mcp.kg_ingest import (
+            ingest_link_keys,
+            ingest_servers,
+            ingest_upstreams,
+        )
 
         upstreams = await _fetched_upstreams(client, ctx)
         servers = await _fetched_servers(client, ctx)
@@ -64,8 +68,13 @@ def register_kg_ingest_tools(mcp: FastMCP):
         srv_result = (
             await ingest_servers(servers) if servers else {"nodes": 0, "edges": 0}
         )
+        link_result = await ingest_link_keys(servers, upstreams)
         return {
             "upstreams_listed": len(upstreams),
             "servers_listed": len(servers),
-            "ingested": {"upstreams": up_result, "servers": srv_result},
+            "ingested": {
+                "upstreams": up_result,
+                "servers": srv_result,
+                "link_keys": link_result,
+            },
         }
