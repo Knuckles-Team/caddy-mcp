@@ -91,7 +91,13 @@ def test_routes_proxies_and_upstreams_mint_the_contract_keys() -> None:
             ("caddy:route:app_route", "Route"),
             ("caddy:reverseproxy:srv0", "ReverseProxy"),
         )
-    } | {("caddy:upstream:Backend.Example.NET:8080", "Upstream", _node("hostname:backend.example.net"))}
+    } | {
+        (
+            "caddy:upstream:Backend.Example.NET:8080",
+            "Upstream",
+            _node("hostname:backend.example.net"),
+        )
+    }
     # The placeholder host is no key: refused for that edge alone, twice (route and proxy).
     assert refused == 2
 
