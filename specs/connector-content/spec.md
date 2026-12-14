@@ -58,3 +58,28 @@ The `caddy-mcp` server serves its packaged skills, prompts and ontology to any c
 | FR-001 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The caddy-mcp connector's served record classes join with the classes other fleet connectors serve through the identities below. Each competency question joins a class this connector serves with a declared core class the fleet's queries read.
+
+### CQ-1 Which served reverse proxy records reference a route through the hasRoute link?
+
+- Join keys: the served reverse proxy identity and the route it references through hasRoute.
+- OWL: infra:ReverseProxy :hasRoute core:Route.
+- SHACL: every served reverse proxy that follows hasRoute resolves to a declared core:Route.
+- UQL: SELECT ?d ?c WHERE { ?d a infra:ReverseProxy ; caddy:hasRoute ?c . ?c a core:Route }.
+
+### CQ-2 Which served upstream records do the fleet's interface queries cover?
+
+- Join keys: the served upstream identity to the interface catalog it rolls up onto.
+- OWL: :Upstream rdfs:subClassOf core:Interface.
+- SHACL: every served upstream resolves to its declared core:Interface parent.
+- UQL: SELECT ?x WHERE { ?x a caddy:Upstream }.
+
+### CQ-3 Which served certificate authority records do the fleet's resource queries cover?
+
+- Join keys: the served certificate authority identity to the resource catalog it rolls up onto.
+- OWL: :CertificateAuthority rdfs:subClassOf core:Resource.
+- SHACL: every served certificate authority resolves to its declared core:Resource parent.
+- UQL: SELECT ?x WHERE { ?x a caddy:CertificateAuthority }.
