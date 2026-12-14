@@ -66,3 +66,28 @@ caddy-mcp must use the scion-sdk capability for each concern the SDK centralizes
 | FR-001 | `CONN-CADDY-MCP-SDK-CENTRALIZATION-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-CADDY-MCP-SDK-CENTRALIZATION-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-CADDY-MCP-SDK-CENTRALIZATION-R003` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The Caddy route, reverse proxy and upstream classes join with the classes other fleet connectors serve through the shared hostname key of the network-edge link. Each competency question joins them with the classes of at least two other fleet connectors.
+
+### CQ-1 Which proxy routes and upstream hosts of Caddy match DNS names that adguard-home-agent rewrites or cloudflare-mcp publishes?
+
+- Join keys: hostname:{fqdn} from the route host matcher and the upstream dial host (contract network-edge-link); the adguard-home-agent rewrite domain and the cloudflare-mcp record name carry the same key
+- OWL: Route hasLinkKey LinkKey; Upstream hasLinkKey LinkKey; AdGuardRewrite hasLinkKey LinkKey; the symmetric derived property sameHostname joins every record that shares the key node
+- SHACL: every route host that is a usable name carries one hasLinkKey whose key starts with hostname:
+- UQL: SELECT ?r ?o WHERE { ?r a :Route ; core:sameHostname ?o . ?o a :AdGuardRewrite }
+
+### CQ-2 Which reverse proxies serve a hostname that technitium-dns-mcp holds a DNS record for and tunnel-manager publishes through a tunnel?
+
+- Join keys: hostname:{fqdn} from the hosts a proxy's routes match, the technitium-dns-mcp record name and the tunnel-manager tunnel public hostname
+- OWL: ReverseProxy hasLinkKey LinkKey; DnsRecord hasLinkKey LinkKey; HostGroup hasLinkKey LinkKey; sameHostname is derived over the shared key node
+- SHACL: a wildcard host keeps its literal wildcard label and joins only a record with that same wildcard key
+- UQL: SELECT ?p ?d ?t WHERE { ?p a :ReverseProxy ; core:sameHostname ?d, ?t . ?d a :DnsRecord . ?t a :HostGroup }
+
+### CQ-3 Which upstream backends of Caddy are the same host as the machines that systems-manager and ansible-tower-mcp report?
+
+- Join keys: hostname:{fqdn} from the dial host of an upstream; the host name that a managed node reports
+- OWL: Upstream hasLinkKey LinkKey; sameHostname is derived over the shared key node and relates an upstream to the record that names the same host
+- SHACL: an upstream dial address that is no host name is refused for that edge and counted, never failing the ingestion
+- UQL: SELECT ?u ?o WHERE { ?u a :Upstream ; core:sameHostname ?o }

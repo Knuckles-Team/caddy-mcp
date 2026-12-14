@@ -16,7 +16,7 @@ Proof: `tests/test_config_confirm.py` (`CONN-CADDY-MCP-R002`).
 
 ## Row test entries
 
-- `CONN-CADDY-MCP-R003`: `tests/test_link_emission.py::test_routes_proxies_and_upstreams_mint_the_contract_keys` — builds the change set of recorded servers and upstreams and asserts the key node ids, the `hasLinkKey` relationships by record type and the normalization of case, trailing dot and wildcard; `::test_an_unusable_host_is_refused_for_that_edge_not_the_run` asserts the per-edge refusal and replay stability; `::test_the_upstream_source_declares_a_peer_edge_of_the_contract` and `::test_an_upstream_source_record_mints_the_key_of_its_dial_host` assert the declared source.
+- `CONN-CADDY-MCP-R003`: `tests/test_link_emission.py::test_routes_proxies_and_upstreams_mint_the_contract_keys` — builds the change set of recorded servers and upstreams and asserts the key node ids, the `hasLinkKey` relationships by record type and the normalization of case, trailing dot and wildcard; `::test_an_unusable_host_is_refused_for_that_edge_not_the_run` asserts the per-edge refusal and replay stability; `::test_the_upstream_source_declares_a_peer_edge_of_the_contract` and `::test_an_upstream_source_record_mints_the_key_of_its_dial_host` assert the declared source; `::test_the_served_declaration_reads_back_with_its_edge` reads the served `connector://resources` declaration end to end and asserts the edge survives the round trip.
 
 ## Failure modes
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 from typing import Any
 
@@ -12,6 +13,7 @@ from scion_sdk.links import get_contract, normalize_key
 
 from caddy_mcp.kg_ingest import ingest_link_keys, link_change_set
 
+PACKAGE = "caddy_mcp"
 CONTRACT = "network-edge-link"
 
 SERVERS = {
@@ -127,3 +129,29 @@ async def test_an_unusable_host_is_refused_for_that_edge_not_the_run() -> None:
     )
     assert nothing == {"nodes": 0, "edges": 0, "link_refusals": 2}
     assert len(submitted) == 1
+
+
+@pytest.mark.spec("CONN-CADDY-MCP-R003")
+def test_the_served_declaration_reads_back_with_its_edge() -> None:
+    """``connector://resources`` serves the declaration, edge included, and it parses again."""
+    import json
+
+    from fastmcp import Client
+    from scion_sdk.connector import build_server
+    from scion_sdk.manifest.sources import IngestSourceDeclaration
+
+    async def read() -> str:
+        server = build_server(
+            PACKAGE, command_args=["--transport", "stdio", "--auth-type", "none"]
+        )[1]
+        async with Client(server) as client:
+            return (await client.read_resource("connector://resources"))[0].text
+
+    declaration = IngestSourceDeclaration.model_validate(
+        json.loads(asyncio.run(read()))
+    )
+    served = declaration.source("caddy-upstreams")
+    assert served is not None
+    assert [(e.contract, e.role, e.relationship) for e in served.edges] == [
+        ("network-edge-link", "peer", "hasLinkKey")
+    ]
