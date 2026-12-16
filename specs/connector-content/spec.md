@@ -83,3 +83,5 @@ The caddy-mcp connector's served record classes join with the classes other flee
 - OWL: :CertificateAuthority rdfs:subClassOf core:Resource.
 - SHACL: every served certificate authority resolves to its declared core:Resource parent.
 - UQL: SELECT ?x WHERE { ?x a caddy:CertificateAuthority }.
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-CADDY-MCP-CONNECTOR-CONTENT-R007; it resolves against pipelines' main when its hosting PR merges).
