@@ -91,3 +91,5 @@ The Caddy route, reverse proxy and upstream classes join with the classes other 
 - OWL: Upstream hasLinkKey LinkKey; sameHostname is derived over the shared key node and relates an upstream to the record that names the same host
 - SHACL: an upstream dial address that is no host name is refused for that edge and counted, never failing the ingestion
 - UQL: SELECT ?u ?o WHERE { ?u a :Upstream ; core:sameHostname ?o }
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-CADDY-MCP-SDK-CENTRALIZATION-R007; it resolves against pipelines' main when its hosting PR merges).
