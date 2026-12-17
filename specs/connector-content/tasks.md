@@ -12,3 +12,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T006 [US1] CONN-CADDY-MCP-CONNECTOR-CONTENT-R006 Ingress administrator agent: publish, change and retire service routes on the edge proxy on request.
 - [ ] T007 [US1] CONN-CADDY-MCP-CONNECTOR-CONTENT-R007 Caddy ingress operator agent.
 - [ ] T008 [US1] CONN-CADDY-MCP-CONNECTOR-CONTENT-R008 Platform observer agent.
+- [ ] T009 [US1] CONN-CADDY-MCP-CONNECTOR-CONTENT-R009 The connector declares what it provides to the core.
