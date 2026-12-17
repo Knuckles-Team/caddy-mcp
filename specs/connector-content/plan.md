@@ -54,6 +54,9 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 
 1. `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001`: the `caddy-mcp` console script (pyproject.toml, scion_sdk.cli:serve) loads the `scion_sdk.connector` entry point `caddy_mcp:connector` -> caddy_mcp/__init__.py::connector (Connector with no content= argument) -> the SDK default content registration serves skill://, ontology:// and prompts.
 2. `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002`: arbora fleet.call -> the registered `caddy_mcp_reverse_proxy` tool (caddy_mcp/mcp/mcp_config.py::register_config_tools:54, action get_reverse_proxy_upstreams) -> caddy_mcp/api/api_client_config.py::Api.get_reverse_proxy_upstreams; caddy_mcp/ontology/access_contracts.ttl is planned and does not exist yet.
+3. `CONN-CADDY-MCP-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `caddy_mcp/prompts/caddy-mcp-ingress-administrator.json` served by the SDK from the package.
+4. `CONN-CADDY-MCP-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `caddy_mcp/prompts/caddy-mcp-operator.json` served by the SDK from the package.
+5. `CONN-CADDY-MCP-CONNECTOR-CONTENT-R008`: MCP `prompts/list` -> `caddy_mcp/prompts/caddy-mcp-platform-observer.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

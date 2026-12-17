@@ -39,12 +39,18 @@ The `caddy-mcp` server serves its packaged skills, prompts and ontology to any c
 - **FR-001**: Default content. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001`.
 - **FR-002**: Declare access contracts for the competency reads of caddy-mcp. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002`.
 - **FR-003**: Pack extends only the core ontology. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R003`.
+- **FR-004**: Ingress administrator agent: publish, change and retire service routes on the edge proxy on request. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R006`.
+- **FR-005**: Caddy ingress operator agent. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R007`.
+- **FR-006**: Platform observer agent. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R008`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001`.
 - **SC-002**: Declare access contracts for the competency reads of caddy-mcp. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002`.
 - **SC-003**: No pack term redeclares a core term and no retired IRI base remains. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R003`.
+- **SC-004**: The prompt `caddy-mcp-ingress-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R006`.
+- **SC-005**: The prompt `caddy-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R007`.
+- **SC-006**: The prompt `caddy-mcp-platform-observer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-CADDY-MCP-CONNECTOR-CONTENT-R008`.
 
 ## Assumptions
 
@@ -58,6 +64,9 @@ The `caddy-mcp` server serves its packaged skills, prompts and ontology to any c
 | FR-001 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R008` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
 
 ## Cross-connector use cases
 

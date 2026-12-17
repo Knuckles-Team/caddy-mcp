@@ -6,6 +6,9 @@ Governing spec: [spec.md](spec.md).
 |---|---|---|---|
 | T-001 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R001` | `tests/test_default_content_surfaces.py` | The listings include the packaged skills, ontology and prompts. |
 | T-002 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R003` | `tests/test_pack_extends_core.py` | No core term is redeclared and no retired IRI base remains. |
+| T-003 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R006` | `tests/test_agent_rows.py` | The prompt `caddy-mcp-ingress-administrator` has exactly one row and the row names only tools the prompt holds. |
+| T-004 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R007` | `tests/test_agent_rows.py` | The prompt `caddy-mcp-operator` has exactly one row and the row names only tools the prompt holds. |
+| T-005 | `CONN-CADDY-MCP-CONNECTOR-CONTENT-R008` | `tests/test_agent_rows.py` | The prompt `caddy-mcp-platform-observer` has exactly one row and the row names only tools the prompt holds. |
 
 ## Rows awaiting bound tests
 - `CONN-CADDY-MCP-CONNECTOR-CONTENT-R002`: planned proof `tests/test_access_contracts.py::test_competency_contracts_certified`. Expected: the route recording validates against its contract and columns routeHostname and upstreamAddress match ontology property names. Refusal: a contract whose column is not an ontology property, or lacking ac:keyField id, fails certification.
