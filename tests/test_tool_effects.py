@@ -1,4 +1,4 @@
-"""Every hand-written tool states its effect (CONN-CADDY-MCP-CONNECTOR-CONTENT-R009)."""
+"""Every hand-written tool states its effect (CONN-CADDY-MCP-CONNECTOR-CONTENT-R010)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 import pytest
 from scion_sdk.mcp.declared_effects import declared_effects
 
-pytestmark = pytest.mark.spec("CONN-CADDY-MCP-CONNECTOR-CONTENT-R009")
+pytestmark = pytest.mark.spec("CONN-CADDY-MCP-CONNECTOR-CONTENT-R010")
 
 PACKAGE = "caddy_mcp"
 
