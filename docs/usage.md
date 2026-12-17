@@ -100,3 +100,17 @@ caddy-agent --mcp-url http://caddy-mcp:8000/mcp --host 0.0.0.0 --port 9000
 Provide a model provider and identity with `--provider` / `--model-id` (or the
 corresponding environment variables). See [Deployment](deployment.md#agent-server) for
 the Compose service and `MCP_URL` wiring.
+
+## Choosing which tools are exposed
+
+The set of tools a client sees can be narrowed at runtime so the model's context
+is not filled with tools it does not need. The shared SDK reads the same
+allow and deny lists from several places:
+
+- Command-line flags: `--tools` / `--toolsets` and `--disabled-tools` / `--disabled-toolsets`.
+- Environment variables: `MCP_ENABLED_TOOLS`, `MCP_DISABLED_TOOLS`, `MCP_ENABLED_TAGS`, `MCP_DISABLED_TAGS` (comma-separated).
+- HTTP request headers: `x-mcp-enabled-tools`, `x-mcp-disabled-tools`, `x-mcp-enabled-tags`, `x-mcp-disabled-tags`.
+- HTTP query parameters on the connection URL: `?tools=tool1,tool2` and `?tags=tag1`.
+
+Per-domain `*TOOL` switches (for example `CONFIGTOOL=false`) remove a whole tool
+domain; the full list is in `.env.example`.

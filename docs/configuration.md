@@ -44,6 +44,9 @@ then configure the client environment with `SSL_CERT_FILE` and, for
 Requests-compatible clients, `REQUESTS_CA_BUNDLE`. When `uvx` must use the
 native platform trust store while resolving packages, set `UV_NATIVE_TLS=true`.
 
+To verify the Caddy Admin API with a named TLS profile, set `CADDY_TLS_PROFILE`
+(a profile name) or `CADDY_TLS_PROFILE_REF` (a reference to one).
+
 Do not disable verification to work around an incomplete server chain. Keep CA
 bundle locations environment-configured and stable for the runtime; never embed
 a workstation path or certificate material in MCP configuration.
