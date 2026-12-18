@@ -23,7 +23,15 @@ GATED = (
     "caddy_post_config",
     "caddy_set_config",
 )
-APPROVED = {APPROVAL_META_KEY: "approval:1"}
+ACTOR = "system"
+
+
+def approved(verifier, name, arguments):
+    """The owner approval for exactly this call, from the SDK's test verifier."""
+    ref = verifier.issue(name, arguments, caller=ACTOR)
+    return {APPROVAL_META_KEY: ref}
+
+
 ARGS = {
     "caddy_load_config": {"config": {"apps": {}}},
     "caddy_put_config": {"path": "apps/http/servers/x", "config": {"a": 1}},
@@ -80,13 +88,18 @@ def test_destructive_call_without_approval_is_refused_before_caddy(name, upstrea
 
 @pytest.mark.parametrize("name", GATED)
 @pytest.mark.spec("CONN-CADDY-MCP-R002")
-def test_stdio_no_auth_refuses_without_confirm_and_never_calls_caddy(name, upstream):
+def test_stdio_no_auth_refuses_without_confirm_and_never_calls_caddy(
+    name, upstream, approval_verifier
+):
     """No elicitation-capable client, no auth: a typed refusal, not a hang."""
 
     async def run():
         async with Client(_server([])) as c:
             return await asyncio.wait_for(
-                c.call_tool(name, ARGS[name], meta=APPROVED), 20
+                c.call_tool(
+                    name, ARGS[name], meta=approved(approval_verifier, name, ARGS[name])
+                ),
+                20,
             )
 
     out = _payload(asyncio.run(run()))
@@ -96,11 +109,16 @@ def test_stdio_no_auth_refuses_without_confirm_and_never_calls_caddy(name, upstr
 
 
 @pytest.mark.parametrize("name", GATED)
-def test_stdio_no_auth_succeeds_with_confirm_true(name, upstream):
+def test_stdio_no_auth_succeeds_with_confirm_true(name, upstream, approval_verifier):
     async def run():
         async with Client(_server([])) as c:
             return await asyncio.wait_for(
-                c.call_tool(name, {**ARGS[name], "confirm": True}, meta=APPROVED), 20
+                c.call_tool(
+                    name,
+                    {**ARGS[name], "confirm": True},
+                    meta=approved(approval_verifier, name, ARGS[name]),
+                ),
+                20,
             )
 
     out = _payload(asyncio.run(run()))
@@ -138,15 +156,25 @@ def http_url():
 
 @pytest.mark.parametrize("name", GATED)
 @pytest.mark.spec("CONN-CADDY-MCP-R002")
-def test_http_refuses_without_confirm_then_succeeds_with_it(name, http_url, upstream):
+def test_http_refuses_without_confirm_then_succeeds_with_it(
+    name, http_url, upstream, approval_verifier
+):
     async def run():
         async with Client(http_url) as c:
             refused = await asyncio.wait_for(
-                c.call_tool(name, ARGS[name], meta=APPROVED), 20
+                c.call_tool(
+                    name, ARGS[name], meta=approved(approval_verifier, name, ARGS[name])
+                ),
+                20,
             )
             assert upstream == []
             done = await asyncio.wait_for(
-                c.call_tool(name, {**ARGS[name], "confirm": True}, meta=APPROVED), 20
+                c.call_tool(
+                    name,
+                    {**ARGS[name], "confirm": True},
+                    meta=approved(approval_verifier, name, ARGS[name]),
+                ),
+                20,
             )
             return refused, done
 
